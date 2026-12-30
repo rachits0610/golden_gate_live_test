@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <main>
-      {/* <About /> */}
+      <About />
     </main>
   );
 }
