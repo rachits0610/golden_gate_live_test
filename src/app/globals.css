@@ -1,0 +1,733 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --content-max-width: 1440px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif-display);
+}
+
+html,
+body {
+  background-color: #ffffff;
+  color: #171717;
+}
+
+.static-page {
+  min-height: 60vh;
+  padding: 96px 24px;
+  color: #321b38;
+}
+
+.static-page h1 {
+  max-width: 1260px;
+  margin: 0 auto 24px;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.static-page p {
+  max-width: 760px;
+  margin: 0 auto;
+  color: #655861;
+  line-height: 1.8;
+}
+
+.privacy-policy-page {
+  background: #f6f5ec;
+  padding: 96px 90px;
+}
+
+.privacy-policy-container {
+  width: 100%;
+}
+
+.privacy-policy-header {
+  margin: 0 0 56px;
+  text-align: center;
+}
+
+.privacy-policy-eyebrow {
+  display: block;
+  margin: 0 0 12px !important;
+  color: #8c6239 !important;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.privacy-policy-header h1 {
+  margin: 0 0 18px;
+  color: #1c150e;
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+}
+
+.privacy-policy-intro {
+  display: block;
+  max-width: 720px !important;
+  margin: 0 auto !important;
+  color: #57534e !important;
+  font-size: clamp(.9375rem, .875rem + .3vw, 1.125rem);
+  line-height: 1.6 !important;
+  text-align: center;
+}
+
+.privacy-policy-content {
+  width: 100%;
+  margin: 0;
+  padding: 40px 0 12px;
+  border-top: 1px solid #dfcfd2;
+}
+
+.privacy-policy-content>p,
+.privacy-policy-content section p {
+  max-width: none;
+  margin: 0;
+  color: #57534e;
+  font-size: clamp(.9375rem, .88rem + .28vw, 1.09375rem);
+  line-height: 1.78;
+  text-align: justify;
+}
+
+.privacy-policy-content ul {
+  margin: 0;
+  color: #57534e;
+  font-size: clamp(.9375rem, .88rem + .28vw, 1.09375rem);
+  line-height: 1.78;
+  text-align: justify;
+}
+
+.terms-note {
+  margin-top: 18px !important;
+  padding: 16px 18px;
+  border-left: 2px solid #c69c6d;
+  background: #fffaf0;
+}
+
+.terms-page {
+  padding: 0;
+  background: #fff;
+}
+
+.terms-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 48px 24px;
+  box-sizing: border-box;
+  background: #151515;
+  color: #fff;
+  text-align: center;
+}
+
+.terms-hero h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.terms-content {
+  width: min(calc(100% - 180px), 900px);
+  margin: 0 auto;
+  padding: 72px 0 88px;
+  border-top: 0;
+}
+
+.terms-content section {
+  margin-top: 36px;
+}
+
+.terms-content section:first-child {
+  margin-top: 0;
+}
+
+.terms-content h2 {
+  text-align: left;
+}
+
+.terms-content p,
+.terms-content ul {
+  text-align: left;
+}
+
+.privacy-policy-content section {
+  margin-top: 36px;
+}
+
+.privacy-policy-content h2 {
+  margin: 0 0 10px;
+  color: #321b38;
+  font-size: clamp(1.2rem, 1.1rem + .35vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.015em;
+  text-align: center;
+}
+
+.terms-page .terms-content h2 {
+  text-align: left;
+}
+
+.terms-contact-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 48px;
+  padding: 32px 36px;
+  border: 1px solid #e5dfd2;
+  border-radius: 16px;
+  background: #f6f5ec;
+}
+
+.terms-contact-callout h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.terms-contact-callout p {
+  max-width: 620px;
+  margin: 0;
+}
+
+.terms-contact-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: #1c1c1c;
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.terms-contact-button span {
+  color: #e6a500;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+@media (max-width: 767px) {
+  .privacy-policy-page {
+    padding: 64px 24px;
+  }
+
+  .privacy-policy-header {
+    margin-bottom: 40px;
+  }
+
+  .privacy-policy-content {
+    padding-top: 30px;
+  }
+
+  .privacy-policy-content section {
+    margin-top: 30px;
+  }
+
+  .terms-hero {
+    min-height: 220px;
+  }
+
+  .terms-content {
+    width: calc(100% - 48px);
+    padding: 48px 0 64px;
+  }
+
+  .terms-contact-callout {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 24px;
+  }
+
+  .terms-contact-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .privacy-policy-page {
+    padding-right: 48px;
+    padding-left: 48px;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Keep the Home page on the same palette as About Us. */
+.home-page-main {
+  color: #1c150e;
+  background: #f6f5ec;
+}
+
+/* Keep every non-hero home section aligned to the same content frame. */
+.home-page-main .home-content-container {
+  width: min(100%, var(--content-max-width)) !important;
+  max-width: var(--content-max-width) !important;
+  box-sizing: border-box !important;
+  margin-right: auto !important;
+  margin-left: auto !important;
+  padding-right: 90px !important;
+  padding-left: 90px !important;
+}
+
+@media (max-width: 1023px) {
+  .home-page-main .home-content-container {
+    padding-right: 48px !important;
+    padding-left: 48px !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .home-page-main .home-content-container {
+    padding-right: 24px !important;
+    padding-left: 24px !important;
+  }
+}
+
+.home-page-main .section,
+.home-page-main .section-two,
+.home-page-main .section-three,
+.home-page-main .section-five,
+.home-page-main .section-seven {
+  background-color: #f6f5ec;
+  color: #1c150e;
+}
+
+.home-page-main .section-four {
+  background-color: #171717;
+  color: #fff;
+}
+
+.home-page-main .section-four h1,
+.home-page-main .section-four h2,
+.home-page-main .section-four h3,
+.home-page-main .section-four h6,
+.home-page-main .section-four p,
+.home-page-main .section-four a {
+  color: #fff;
+}
+
+.home-page-main em,
+.home-page-main .eyebrow,
+.home-page-main [class*="eyebrow"] {
+  color: #8c6239;
+}
+
+.home-page-main [class*="eyebrow-line"],
+.home-page-main [class*="eyebrowLine"] {
+  background: #c69c6d;
+}
+
+.home-page-main [class*="card"],
+.home-page-main [class*="Card"],
+.home-page-main [class*="faq-item"] {
+  border-color: rgba(168, 134, 78, .24);
+}
+
+/* Final Home palette enforcement: only colors used by About Us. */
+.home-page-main,
+.home-page-main .section,
+.home-page-main .section-two,
+.home-page-main .section-three,
+.home-page-main .section-five,
+.home-page-main .section-seven,
+.home-page-main .contact-strip {
+  background: #fff !important;
+}
+
+.home-page-main .section-six {
+  background: #F6F5EC !important;
+}
+
+.home-page-main .section-four {
+  background: #171717 !important;
+}
+
+.home-page-main .card,
+.home-page-main .property-card,
+.home-page-main .testimonial-card,
+.home-page-main .contact-details-card,
+.home-page-main .contact-strip,
+.home-page-main .cardBody,
+.home-page-main .property-card-footer {
+  background: #fff !important;
+}
+
+.home-page-main .section-four .facility-grid,
+.home-page-main .section-four .facility-item,
+.home-page-main .section-four .events-callout {
+  background: #1c150e !important;
+  border-color: rgba(168, 134, 78, .24) !important;
+}
+
+.home-page-main .section-eight .contact-details-card {
+  background: #fff !important;
+  border-color: #dfcfd2 !important;
+}
+
+.home-page-main *,
+.home-page-main *::before,
+.home-page-main *::after {
+  border-color: rgba(168, 134, 78, .24);
+}
+
+.home-page-main .section-four * {
+  color: #fff;
+}
+
+.home-page-main .section-four .section-four-eyebrow,
+.home-page-main .section-eight .section-eight-eyebrow {
+  color: #8c6239;
+}
+
+.home-page-main .section-four .section-four-eyebrow-line,
+.home-page-main .section-eight .section-eight-eyebrow-line {
+  background: #c69c6d;
+}
+
+.home-page-main .section-four em {
+  color: #8c6239;
+}
+
+.home-page-main .primaryAction,
+.home-page-main .bookNow,
+.home-page-main .contact-pill-dark {
+  background: #1c150e !important;
+  color: #fff !important;
+}
+
+.home-page-main .primaryAction:hover,
+.home-page-main .bookNow:hover,
+.home-page-main .contact-pill-dark:hover {
+  background: #57534e !important;
+  color: #fff !important;
+}
+
+.home-page-main .secondaryAction,
+.home-page-main .contact-whatsapp-button {
+  background: transparent !important;
+  border-color: #8c6239 !important;
+  color: #1c150e !important;
+}
+
+.home-page-main .events-link,
+.home-page-main .contact-phone-button {
+  background: #d8b164 !important;
+  color: #1c150e !important;
+}
+
+.home-page-main p,
+.home-page-main .cardBody p,
+.home-page-main .testimonial-quote,
+.home-page-main .contact-strip .value {
+  color: #57534e !important;
+}
+
+.home-page-main .section-four p,
+.home-page-main .section-eight {
+  background: #F6F5EC !important;
+  color: #321b38 !important;
+}
+
+.home-page-main .section-eight .section-eight-title,
+.home-page-main .section-eight .section-eight-description,
+.home-page-main .section-eight .contact-detail h3 {
+  color: #321b38 !important;
+}
+
+.home-page-main .section-eight .section-eight-title em {
+  color: #7d416f !important;
+}
+
+.home-page-main .section-eight .section-eight-description,
+.home-page-main .section-eight .contact-detail p {
+  color: #655861 !important;
+}
+
+.home-page-main .section-eight .contact-detail-icon,
+.home-page-main .section-eight .contact-detail a {
+  color: #8c6239 !important;
+}
+
+.home-page-main *,
+.home-page-main *::before,
+.home-page-main *::after {
+  border-color: rgba(168, 134, 78, .24) !important;
+}
+
+.home-page-main .section-eight .contact-phone-button {
+  background: #321b38 !important;
+  color: #fffaf0 !important;
+}
+
+.home-page-main .section-eight .contact-whatsapp-button {
+  background: transparent !important;
+  color: #321b38 !important;
+  border-color: #7d416f !important;
+}
+
+/* Hero section: About Us palette only. */
+.home-page-main #section-1 {
+  height: 75.62vh !important;
+  min-height: 502px !important;
+  background: #1c150e !important;
+  color: #fff !important;
+}
+
+.home-page-main #section-1 .contentCard {
+  background: transparent !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.home-page-main #section-1 .eyebrow {
+  color: #e5c27d !important;
+}
+
+.home-page-main #section-1 .description {
+  color: rgba(255, 255, 255, .9) !important;
+}
+
+.home-page-main #section-1 .eyebrowLine {
+  background: #c69c6d !important;
+}
+
+.home-page-main #section-1 .title {
+  color: #fff !important;
+}
+
+.home-page-main #section-1 .title em {
+  color: #e5c27d !important;
+}
+
+.home-page-main #section-1 .primaryAction {
+  background: #e5c27d !important;
+  color: #1c150e !important;
+}
+
+.home-page-main #section-1 .primaryAction:hover {
+  background: #d8b164 !important;
+}
+
+.home-page-main #section-1 .secondaryAction {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, .45) !important;
+  color: #fff !important;
+}
+
+.home-page-main #section-1 .secondaryAction:hover {
+  background: rgba(255, 255, 255, .14) !important;
+  border-color: #fff !important;
+}
+
+.home-page-main #section-5 .property-card-footer,
+.home-page-main #section-5 .property-card:hover .property-card-footer {
+  background: #fff !important;
+  color: #1c150e !important;
+}
+
+/* Home On the property: match Accommodations Guest Services cards. */
+.home-page-main #section-4 {
+  background: #f6f5ec !important;
+  color: #1c150e !important;
+}
+
+.home-page-main #section-4 .section-four-eyebrow {
+  color: #8c6239 !important;
+}
+
+.home-page-main #section-4 .section-four-eyebrow {
+  justify-content: center;
+}
+
+.home-page-main #section-4 .section-four-eyebrow-line {
+  background: #c69c6d !important;
+}
+
+.home-page-main #section-4 .section-four-title {
+  color: #1c150e !important;
+  text-align: center;
+}
+
+.home-page-main #section-4 .section-four-title em {
+  color: #8c6239 !important;
+}
+
+.home-page-main #section-4 .section-four-intro {
+  color: #57534e !important;
+  background: transparent !important;
+  margin: 16px auto 28px;
+  text-align: center;
+}
+
+.home-page-main #section-4 .facility-grid {
+  background: #fff !important;
+  border-color: rgba(168, 134, 78, .24) !important;
+  box-shadow: 0 20px 50px -24px rgba(28, 21, 14, .12);
+}
+
+.home-page-main #section-4 .facility-item {
+  min-height: 190px;
+  padding: 26px 24px;
+  background: #fff !important;
+  border-right: 0 !important;
+  border-color: rgba(168, 134, 78, .24) !important;
+  color: #1c150e !important;
+}
+
+.home-page-main #section-4 .facility-item:hover {
+  background: #171717 !important;
+  color: #fff !important;
+}
+
+.home-page-main #section-4 .facility-icon {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #f6f5ec !important;
+  color: #8c6239 !important;
+}
+
+.home-page-main #section-4 .facility-icon svg {
+  color: #8c6239 !important;
+  stroke: #8c6239 !important;
+  opacity: 1 !important;
+}
+
+.home-page-main #section-4 .facility-item:hover .facility-icon {
+  background: #e87d1e !important;
+  color: #fff !important;
+}
+
+.home-page-main #section-4 .facility-item:hover .facility-icon svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+.home-page-main #section-4 .facility-item h3 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.home-page-main #section-4 .facility-item h3 {
+  color: #1c150e !important;
+}
+
+.home-page-main #section-4 .facility-item:hover h3 {
+  color: #fff !important;
+}
+
+.home-page-main #section-4 .facility-item p {
+  margin: 0;
+  color: #57534e !important;
+  font-size: .9rem;
+  line-height: 1.58;
+}
+
+.home-page-main #section-4 .facility-item p {
+  font-weight: 400 !important;
+}
+
+.home-page-main #section-4 .facility-item p {
+  background: transparent !important;
+}
+
+.home-page-main #section-4 .facility-item:hover p {
+  color: rgba(255, 255, 255, .85) !important;
+  background: transparent !important;
+}
+
+/* Keep every emphasized home-page phrase on the same muted-gold accent. */
+.home-page-main em,
+.home-page-main em:hover,
+.home-page-main .section-eight .section-eight-title em {
+  color: #8c6239 !important;
+}
+
+/* Home typography matches the About page typography system. */
+.home-page-main,
+.home-page-main * {
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.home-page-main h1,
+.home-page-main h2,
+.home-page-main .section-four-title,
+.home-page-main .section-eight-title {
+  font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3.25rem) !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -.025em !important;
+}
+
+.home-page-main .section-eight-title,
+.home-page-main #section-1 .title {
+  font-size: clamp(1.9rem, 1.35rem + 2.6vw, 3.5rem) !important;
+  line-height: 1.08 !important;
+}
+
+.home-page-main .section-two .paragraph,
+.home-page-main .section-three .intro,
+.home-page-main .section-five-intro,
+.home-page-main .section-eight-description {
+  font-size: clamp(.9375rem, .875rem + .3vw, 1.125rem) !important;
+  line-height: 1.6 !important;
+  font-weight: 400 !important;
+}
+
+.home-page-main .cardTitle,
+.home-page-main .property-card-body h3,
+.home-page-main .facility-item h3 {
+  font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+}
+
+.home-page-main .cardDesc,
+.home-page-main .property-card-body p,
+.home-page-main .property-service-description,
+.home-page-main .facility-item p,
+.home-page-main .testimonial-quote {
+  font-size: 14.4px !important;
+  line-height: 1.58 !important;
+  font-weight: 400 !important;
+}
+
+.home-page-main .faq-question {
+  font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem) !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+}
+
+.home-page-main .faq-answer {
+  font-size: clamp(.9375rem, .88rem + .28vw, 1.09375rem) !important;
+  line-height: 1.78 !important;
+  font-weight: 400 !important;
+}

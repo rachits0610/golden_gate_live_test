@@ -1,0 +1,16 @@
+.offer-modal-backdrop { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:20px; background:rgba(10,8,6,.78); backdrop-filter:blur(3px); }
+.offer-modal { position:relative; width:min(560px,100%); overflow:hidden; border:8px solid rgba(255,250,240,.9); border-radius:22px; background:#fffaf0; box-shadow:0 24px 70px rgba(0,0,0,.35); }
+.offer-artwork { position:relative; aspect-ratio:1 / 1.12; overflow:hidden; border-radius:16px; }
+.offer-artwork > img { object-fit:cover; border-radius:16px; }
+.offer-copy { position:absolute; inset:14% 30% 12%; display:flex; flex-direction:column; align-items:center; justify-content:center; box-sizing:border-box; padding:16px 12px; border:1px solid rgba(255,255,255,.85); border-radius:18px; background:#fff; text-align:center; color:#321b38; transform:none; }
+.offer-brand { max-width:190px; margin:0 0 8px; font-family:var(--font-serif-display),Georgia,serif; font-size:clamp(.58rem,1.5vw,.78rem); font-weight:700; line-height:1.15; text-transform:uppercase; letter-spacing:.035em; }
+.offer-kicker { margin:0 0 12px; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; opacity:.8; }
+.offer-discount { display:block; font-size:clamp(2.7rem,10vw,4.8rem); line-height:.9; letter-spacing:-.08em; }
+.offer-discount span { display:block; margin-top:8px; font-size:.35em; letter-spacing:.12em; }
+.offer-subtitle { margin:10px 0 13px; font-size:clamp(.8rem,2.2vw,1rem); }
+.offer-book { display:inline-flex; align-items:center; justify-content:center; min-width:120px; padding:9px 20px; border:2px solid #321b38; border-radius:999px; background:transparent; color:#321b38; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; transition:background .2s ease,color .2s ease; }
+.offer-book:hover { background:#321b38; color:#fffaf0; }
+.offer-phone { margin-top:6px; color:#321b38; font-size:.68rem; font-weight:600; text-decoration:none; white-space:nowrap; }
+.offer-modal-close { position:absolute; top:8px; right:8px; z-index:2; display:grid; place-items:center; width:30px; height:30px; padding:0; border:1px solid rgba(255,255,255,.8); border-radius:7px; background:rgba(0,0,0,.5); color:#fff; font-size:22px; line-height:1; cursor:pointer; transition:background-color 160ms ease,color 160ms ease,transform 160ms ease; }
+.offer-modal-close:hover { background:#fffaf0; color:#1c150e; transform:scale(1.06); }
+@media (max-width:480px) { .offer-modal-backdrop { padding:12px; } .offer-modal { border-width:5px; border-radius:12px; } .offer-copy { inset:14% 29% 12%; } .offer-brand { max-width:150px; font-size:.52rem; } .offer-kicker { font-size:.5rem; } .offer-subtitle { margin:8px 0 10px; font-size:.65rem; } .offer-book { min-width:92px; padding:7px 12px; font-size:.75rem; } .offer-phone { font-size:.52rem; } }

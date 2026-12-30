@@ -1,0 +1,35 @@
+.section { color:#321b38; background:#fff; width:100%; min-height:calc(80svh - 128px); padding:clamp(56px,8vw,54px) 0; }
+.inner { width:min(100% - 80px,1216px); max-width:var(--content-max-width); margin:0 auto; }
+.eyebrow { display:flex; align-items:center; gap:11px; margin:0 0 20px; color:#7d416f; font-size:clamp(.75rem,.7rem + .25vw,.875rem); font-weight:700; letter-spacing:.18em; text-transform:uppercase; }
+.section > .inner > .eyebrow { justify-content:center; }
+.eyebrowLine { width:20px; height:1px; background:#7d416f; }
+.title { margin:0 0 18px; font-family:var(--font-geist-sans),Arial,Helvetica,sans-serif; font-size:clamp(1.9rem,1.35rem + 2.6vw,3.5rem); font-weight:500; letter-spacing:-.025em; line-height:1.08; text-align:center; }
+.title em { color:#7d416f; font-style:normal; }
+.intro { color:#655861; max-width:680px; margin:0 auto 24px; font-size:clamp(.9375rem,.875rem + .3vw,1.125rem); line-height:1.6; text-align:center; }
+.roomsGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.card { display:flex; flex-direction:column; overflow:hidden; border:0; border-radius:14px; background:transparent; color:inherit; text-decoration:none; box-shadow:0 8px 24px -16px rgba(28,21,14,.12); transition:transform 220ms cubic-bezier(.22,1,.36,1),box-shadow 220ms ease; }
+.card:hover { transform:translateY(-4px); border-color:transparent; box-shadow:0 22px 44px -20px rgba(28,21,14,.18); }
+.card:hover .cardBody { border-color:rgba(198,156,109,.7); }
+.imageWrap { position:relative; height:220px; border-radius:14px 14px 0 0; overflow:hidden; }
+.image { object-fit:cover; }
+.image { transition:transform .45s ease; }
+.card:hover .image { transform:scale(1.04); }
+.badge,.illustration { position:absolute; z-index:1; padding:9px 16px; border-radius:999px; background:#fffaf0; color:#321b38; font-size:.78rem; font-weight:700; }
+.badge { top:16px; left:16px; }.illustration { right:12px; bottom:10px; padding:5px 10px; color:#fff; background:#321b38; font-size:.7rem; }
+.cardBody { display:flex; flex:1; flex-direction:column; padding:16px 18px; background:#fff; border:1px solid rgba(28,21,14,.09); border-top:0; border-radius:0 0 14px 14px; }.cardBody h3 { margin:0 0 6px; font-size:clamp(1.08rem,1rem + .3vw,1.25rem); font-weight:600; line-height:1.2; letter-spacing:-.02em; }.cardBody p { color:#57534e; min-height:0; margin:0 0 12px; font-size:.86rem; line-height:1.5; }
+.amenities { color:#655861; border-top:1px solid #dfcfd2; border-bottom:1px solid #dfcfd2; grid-template-columns:1fr 1fr; gap:10px 20px; padding:5px 0; font-size:.9rem; display:grid; }
+.link { display:inline-flex; align-items:center; gap:6px; margin-top:auto; color:#8c6239; font-size:.875rem; font-weight:600; text-decoration:none; transition:gap 180ms ease,color 180ms ease; }.link:hover { gap:10px; color:#e87d1e; }
+.imageOverlay { position:absolute; inset:0; background:linear-gradient(180deg,rgba(16,12,8,.12) 0%,rgba(16,12,8,0) 45%,rgba(16,12,8,.56) 100%); pointer-events:none; }
+.priceFloat { position:absolute; left:clamp(10px, 1.5vw, 14px); bottom:clamp(10px, 1.5vw, 14px); z-index:2; display:inline-flex; align-items:baseline; gap:clamp(3px, 0.6vw, 5px); padding:clamp(4px, 0.8vw, 6px) clamp(8px, 1.4vw, 12px); border-radius:6px; background:rgba(255,255,255,.95); color:#1c150e; }
+.priceValue { font-size:clamp(0.88rem, 1.5vw, 1.05rem); font-weight:600; }.priceUnit { font-size:clamp(0.68rem, 1.1vw, 0.75rem); color:#57534e; font-weight:400; }
+.cardTitle { margin:0 0 6px; font-size:clamp(1.18rem,1.05rem + .45vw,1.4rem); font-weight:600; line-height:1.2; letter-spacing:-.02em; color:#1c150e; }
+.cardDesc { margin:0 0 14px; color:#57534e; font-size:14.4px; line-height:1.55; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.specsRow { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:16px; font-size:.82rem; font-weight:500; color:#1c150e; }.specItem { display:inline-flex; align-items:center; gap:6px; }.specIcon { width:14px; height:14px; color:#8c6239; }
+.cardFooter { margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:1px solid rgba(28,21,14,.08); }.ctaText { display:inline-flex; align-items:center; gap:6px; color:#8c6239; font-size:.875rem; font-weight:600; transition:gap 180ms ease,color 180ms ease; }.card:hover .ctaText { gap:10px; color:#e87d1e; }.ctaArrow { width:15px; height:15px; transition:transform 220ms ease; }.card:hover .ctaArrow { transform:rotate(-45deg); }.instantNote { font-size:.76rem; color:#78716c; }
+@media (max-width:1023px) { .roomsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:767px) { .section { min-height:auto; padding:64px 0; }.inner { width:min(100% - 40px,560px); }.roomsGrid { grid-template-columns:1fr; }.imageWrap { height:220px; } }
+
+/* Match the About Us page gutters. */
+@media (min-width:1024px) { .inner { width:min(100%,var(--content-max-width)); box-sizing:border-box; padding-right:90px; padding-left:90px; } }
+@media (min-width:768px) and (max-width:1023px) { .inner { width:calc(100% - 96px); } }
+@media (max-width:767px) { .inner { width:calc(100% - 48px); } }

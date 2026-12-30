@@ -1,0 +1,415 @@
+.section {
+  height: calc(100svh - 128px - 96px);
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #321b38;
+  color: #321b38;
+}
+
+@media (min-width:1024px) { .section .frame { width:calc(100% - 180px); } }
+@media (min-width:768px) and (max-width:1023px) { .section .frame { width:calc(100% - 96px); } }
+
+.frame {
+  position: relative;
+  width: min(100% - 80px, 1216px);
+  height: 100%;
+  margin: 0 auto;
+}
+
+.imageFrame {
+  position: absolute;
+  top: 4%;
+  right: 0;
+  width: 68%;
+  height: 92%;
+  border: 1px solid rgba(232, 125, 30, 0.45);
+  padding: 8px;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.contentCard {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 0;
+  width: min(510px, 48%);
+  padding: 48px 44px 42px;
+  background: #fffaf0;
+  box-shadow: 0 18px 40px rgba(21, 8, 25, 0.18);
+  transform: translateY(-50%);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+.contentCard:hover { transform:translateY(calc(-50% - 4px)); box-shadow:0 24px 48px rgba(21,8,25,.24); }
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 20px;
+  color: #7d416f;
+  font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.eyebrowLine {
+  width: 20px;
+  height: 1px;
+  background: #7d416f;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-size: clamp(1.9rem, 1.35rem + 2.6vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.title em {
+  color: #7d416f;
+  font-style: normal;
+}
+
+.description {
+  max-width: 390px;
+  margin: 28px 0 30px;
+  color: #65565d;
+  font-size: clamp(0.9375rem, 0.875rem + 0.3vw, 1.125rem);
+  line-height: 1.8;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.primaryAction,
+.secondaryAction {
+  min-height: clamp(40px, 5vw, 48px);
+  box-sizing: border-box;
+  font-size: clamp(0.8rem, 1.3vw, 0.84rem);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.primaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 14px);
+  padding: clamp(5px, 0.8vw, 6px) clamp(6px, 1vw, 8px) clamp(5px, 0.8vw, 6px) clamp(14px, 2.2vw, 22px);
+  border-radius: 999px;
+  background: #a54325;
+  color: #fffaf0;
+  box-shadow: 0 8px 18px rgba(165, 67, 37, 0.18);
+}
+
+.primaryAction span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 250, 240, 0.16);
+  font-size: 1rem;
+  font-weight: 400;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.primaryAction:hover,
+.primaryAction:focus-visible {
+  background: #8f371f;
+  color: #fffaf0;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(165, 67, 37, 0.24);
+}
+
+.primaryAction:hover span,
+.primaryAction:focus-visible span {
+  background: rgba(255, 250, 240, 0.24);
+  transform: translateX(2px);
+}
+
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, 1.2vw, 10px);
+  padding: 0 clamp(14px, 2vw, 18px);
+  border: 1px solid rgba(125, 65, 111, 0.34);
+  border-radius: 999px;
+  color: #7d416f;
+}
+
+.secondaryAction span {
+  font-size: 1.1rem;
+  font-weight: 400;
+  transition: transform 180ms ease;
+}
+
+.secondaryAction:hover,
+.secondaryAction:focus-visible {
+  border-color: #7d416f;
+  background: #f6e8d4;
+  color: #321b38;
+  transform: translateY(-2px);
+}
+
+.secondaryAction:hover span,
+.secondaryAction:focus-visible span {
+  transform: translate(2px, -2px);
+}
+
+.locationBadge {
+  position: absolute;
+  right: 20px;
+  bottom: calc(4% + 18px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 154px;
+  padding: 11px 16px 12px 12px;
+  border: 1px solid rgba(255, 250, 240, 0.16);
+  border-radius: 4px;
+  background: rgba(40, 21, 45, 0.94);
+  box-shadow: 0 8px 22px rgba(21, 8, 25, 0.2);
+  backdrop-filter: blur(8px);
+  color: #fffaf0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+.locationIcon {
+  display: grid;
+  flex: 0 0 28px;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(228, 160, 85, 0.5);
+  border-radius: 50%;
+  color: #e4a055;
+}
+
+.locationIcon svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.locationBadge small {
+  display: block;
+  margin-bottom: 2px;
+  color: rgba(255, 250, 240, 0.64);
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 767px) {
+  .section {
+    height: auto;
+    min-height: auto;
+    padding: 32px 0 56px;
+  }
+
+  .frame {
+    width: min(100% - 32px, 560px);
+    height: auto;
+  }
+
+  .imageFrame {
+    position: relative;
+    width: 100%;
+    height: min(74vw, 420px);
+    padding: 6px;
+  }
+
+  .contentCard {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: calc(100% - 24px);
+    margin: -64px auto 0;
+    padding: 32px 26px 30px;
+    transform: none;
+  }
+
+  .title {
+    font-size: clamp(1.9rem, 1.35rem + 2.6vw, 3.5rem);
+  }
+
+  .description {
+    margin: 24px 0;
+    font-size: 0.94rem;
+  }
+
+  .actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .locationBadge {
+    right: 14px;
+    bottom: auto;
+    top: calc(min(74vw, 420px) - 52px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .section {
+    height: calc(100svh - 8vh - 96px);
+  }
+}
+
+/* Match the About page hero: full-bleed image, left content, soft overlay. */
+.section {
+  position: relative;
+  height: 75.62vh;
+  min-height: 502px;
+  display: flex;
+  align-items: stretch;
+  background: #1c150e;
+  color: #ffffff;
+}
+
+.frame {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+/* The older desktop rule narrowed the frame for the previous split layout. */
+.section .frame {
+  width: 100%;
+}
+
+.imageFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.imageFrame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(16, 12, 8, 0.72) 0%, rgba(16, 12, 8, 0.36) 48%, rgba(16, 12, 8, 0.08) 100%);
+  pointer-events: none;
+}
+
+.contentCard {
+  top: 0;
+  left: 0;
+  width: min(700px, calc(100% - 48px));
+  height: 100%;
+  box-sizing: border-box;
+  padding: 28px 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: transparent !important;
+  box-shadow: none;
+  transform: none;
+  color: #ffffff;
+}
+
+.contentCard:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.eyebrow {
+  margin-bottom: 12px;
+  color: #e5c27d !important;
+}
+
+.eyebrowLine {
+  background: #c69c6d !important;
+}
+
+.title {
+  color: #ffffff !important;
+}
+
+.title em {
+  color: #e5c27d !important;
+}
+
+.description {
+  max-width: 540px;
+  margin: 0 0 22px;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.primaryAction {
+  background: #e5c27d !important;
+  color: #1c150e !important;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px -10px rgba(229, 194, 125, 0.55);
+}
+
+.primaryAction:hover,
+.primaryAction:focus-visible {
+  background: #d8b164 !important;
+  color: #1c150e !important;
+}
+
+.secondaryAction {
+  border-color: rgba(255, 255, 255, 0.45);
+  border-radius: 6px;
+  color: #ffffff !important;
+}
+
+.secondaryAction:hover,
+.secondaryAction:focus-visible {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 1099px) {
+  .section {
+    height: 60.5vh;
+    min-height: 402px;
+    padding: 0;
+  }
+
+  .contentCard {
+    width: 100%;
+    padding: 28px 24px;
+  }
+
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .contentCard {
+    justify-content: flex-end;
+    padding-bottom: 28px;
+  }
+}
