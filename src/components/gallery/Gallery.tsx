@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { resolveAssetUrl } from "@/config/env";
+import { Pagination } from "@/components/Pagination";
 import {
   apiCall,
   endpoint,
@@ -34,10 +35,13 @@ import "./Gallery.css";
 
 const ALL_CATEGORY: MediaCategory = { catId: 0, catName: "All" };
 const FALLBACK_IMAGE = "/img/hotel-exterior.png";
+const PAGE_SIZE = 6;
 
 export function Gallery() {
   const [categories, setCategories] = useState<MediaCategory[]>([ALL_CATEGORY]);
   const [activeCatId, setActiveCatId] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalItems, setTotalItems] = useState<number>(0);
   const [items, setItems] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -79,8 +83,8 @@ export function Gallery() {
         "POST",
         endpoint.mediaList,
         {
-          pageIndex: 0,
-          pageSize: 0,
+          pageIndex: currentPage,
+          pageSize: PAGE_SIZE,
           catId: activeCatId,
         }
       );
@@ -88,8 +92,10 @@ export function Gallery() {
 
       if (res.success && Array.isArray(res.data?.data?.list)) {
         setItems(res.data.data.list);
+        setTotalItems(res.data.data.totalData ?? res.data.data.list.length);
       } else {
         setItems([]);
+        setTotalItems(0);
       }
       setLoading(false);
     }
@@ -98,7 +104,7 @@ export function Gallery() {
     return () => {
       active = false;
     };
-  }, [activeCatId]);
+  }, [activeCatId, currentPage]);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -394,6 +400,7 @@ export function Gallery() {
                   aria-selected={isActive}
                   onClick={() => {
                     setActiveCatId(category.catId);
+                    setCurrentPage(1);
                     setLightboxIndex(null);
                   }}
                   className={`gallery-filter-btn ${
@@ -446,6 +453,18 @@ export function Gallery() {
               })
             )}
           </div>
+
+          {!loading && (
+            <Pagination
+              currentPage={currentPage}
+              totalItems={totalItems}
+              pageSize={PAGE_SIZE}
+              onPageChange={(page) => {
+                setCurrentPage(page);
+                setLightboxIndex(null);
+              }}
+            />
+          )}
         </div>
       </section>
 

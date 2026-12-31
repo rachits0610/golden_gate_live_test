@@ -6,8 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
+import { Pagination } from "@/components/Pagination";
 import { BLOG_POSTS, type BlogCategory } from "@/data/blogs";
 import styles from "./BlogList.module.css";
+
+const PAGE_SIZE = 6;
 
 const CATEGORIES: ("All" | BlogCategory)[] = [
   "All",
@@ -20,6 +23,7 @@ export function BlogList() {
   const [activeCategory, setActiveCategory] = useState<"All" | BlogCategory>(
     "All"
   );
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const pageRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -27,6 +31,11 @@ export function BlogList() {
     activeCategory === "All"
       ? BLOG_POSTS
       : BLOG_POSTS.filter((post) => post.category === activeCategory);
+
+  const paginatedPosts = filteredPosts.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -102,7 +111,7 @@ export function BlogList() {
     }, gridRef);
 
     return () => ctx.revert();
-  }, [activeCategory]);
+  }, [activeCategory, currentPage]);
 
   return (
     <div ref={pageRef} className={styles.page}>
@@ -130,6 +139,13 @@ export function BlogList() {
               from our hospitality team in Sector 31.
             </p>
           </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredPosts.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+          />
         </div>
       </section>
 
@@ -162,7 +178,10 @@ export function BlogList() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
+                  onClick={() => {
+                    setActiveCategory(category);
+                    setCurrentPage(1);
+                  }}
                   className={`${styles.filterBtn} ${
                     isActive ? styles.filterBtnActive : ""
                   }`}
@@ -174,7 +193,7 @@ export function BlogList() {
           </div>
 
           <div ref={gridRef} className={styles.grid}>
-            {filteredPosts.map((post) => (
+            {paginatedPosts.map((post) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
@@ -214,6 +233,13 @@ export function BlogList() {
               </Link>
             ))}
           </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredPosts.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+          />
         </div>
       </section>
     </div>

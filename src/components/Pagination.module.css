@@ -1,0 +1,100 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: #1c150e;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.navBtn:hover:not(:disabled) {
+  background-color: rgba(28, 21, 14, 0.06);
+}
+
+.navBtn:disabled {
+  color: #a8a29e;
+  cursor: not-allowed;
+}
+
+.pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pageBtn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #57534e;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.pageBtn:hover {
+  background-color: rgba(28, 21, 14, 0.06);
+  color: #1c150e;
+}
+
+.pageBtnActive {
+  background-color: #1c150e;
+  color: #e5c27d;
+  font-weight: 600;
+}
+
+.pageBtnActive:hover {
+  background-color: #1c150e;
+  color: #e5c27d;
+}
+
+.ellipsis {
+  min-width: 28px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #57534e;
+  font-size: 0.875rem;
+  user-select: none;
+}
+
+@media (max-width: 480px) {
+  .pagination {
+    gap: 4px;
+    margin-top: 32px;
+  }
+
+  .navBtn {
+    padding: 6px 8px;
+    font-size: 0.8125rem;
+  }
+
+  .pageBtn {
+    min-width: 32px;
+    height: 32px;
+    font-size: 0.8125rem;
+  }
+}
