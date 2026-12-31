@@ -4,6 +4,9 @@
  */
 export const endpoint = {
   quote: "/api/QuoteApi/Quote",
+  mediaCategoryList: "/api/GalleryApi/MediaCategoryList",
+  mediaList: "/api/GalleryApi/MediaList",
+  mediaDetail: "/api/GalleryApi/MediaDetail",
 } as const;
 
 export interface QuotePayload {
@@ -36,4 +39,39 @@ export interface PaginatedResponse<TItem> {
     nextPageAvailable: boolean;
     list: TItem[];
   };
+}
+
+export interface MediaCategory {
+  catId: number;
+  catName: string;
+}
+
+export interface MediaCategoryListResponse {
+  meta: ApiMeta;
+  data: MediaCategory[];
+}
+
+export interface MediaListPayload extends PaginatedPayload {
+  catId: number;
+}
+
+export interface MediaItem {
+  mediaId: number;
+  catId: number;
+  catName: string;
+  title: string;
+  imageUrl: string | null;
+  pdfUrl: string | null;
+  date: string;
+}
+
+export type MediaListResponse = PaginatedResponse<MediaItem>;
+
+export interface MediaDetailPayload {
+  mediaId: number;
+}
+
+export interface MediaDetailResponse {
+  meta: ApiMeta;
+  data: MediaItem[];
 }

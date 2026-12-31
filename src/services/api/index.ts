@@ -3,6 +3,13 @@ export type { HttpMethod, ApiCallOptions, ApiResponse } from "./apiClient";
 export { endpoint } from "./endpoints";
 export type {
   ApiMeta,
+  MediaCategory,
+  MediaCategoryListResponse,
+  MediaDetailPayload,
+  MediaDetailResponse,
+  MediaItem,
+  MediaListPayload,
+  MediaListResponse,
   PaginatedPayload,
   PaginatedResponse,
   QuotePayload,
