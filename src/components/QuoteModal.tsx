@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Lock, X } from "lucide-react";
@@ -59,9 +58,6 @@ const quoteValidationSchema = Yup.object({
 });
 
 export function QuoteModal({ open, onClose }: QuoteModalProps) {
-  const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
-  const [apiSuccessMsg, setApiSuccessMsg] = useState<string | null>(null);
-
   const formik = useFormik({
     initialValues: {
       name: "",
@@ -86,37 +82,14 @@ export function QuoteModal({ open, onClose }: QuoteModalProps) {
         specialRequests: values.notes.trim(),
       };
 
-      const res = await apiCall<{
-        message?: string;
-        meta?: { status_message?: string };
-      }>("POST", endpoint.quote, payload, {
+      const res = await apiCall("POST", endpoint.quote, payload, {
         showSuccessToast: true,
       });
 
       if (!res.success) return;
 
-      const responseMessage =
-        typeof res.data === "string"
-          ? res.data
-          : res.data?.message || res.data?.meta?.status_message || null;
-      setApiSuccessMsg(responseMessage);
-
-      const msg = [
-        "Hello The Golden Gate Hotel, I would like to request a quote:",
-        `Name: ${values.name}`,
-        `Phone / WhatsApp: ${values.phone}`,
-        `Email: ${values.email}`,
-        `Room / Space: ${values.roomType}`,
-        `Check-in: ${values.checkIn}`,
-        `Check-out: ${values.checkOut}`,
-        `Guests: ${values.guests}`,
-        values.notes ? `Notes: ${values.notes}` : null,
-      ]
-        .filter(Boolean)
-        .join("\n");
-
-      const url = `https://wa.me/919818361761?text=${encodeURIComponent(msg)}`;
-      setSubmittedUrl(url);
+      formik.resetForm();
+      onClose();
     },
   });
 
@@ -164,44 +137,7 @@ export function QuoteModal({ open, onClose }: QuoteModalProps) {
         </div>
 
         <div className="quote-body">
-          {submittedUrl ? (
-            <div className="quote-success">
-              <h3 className="quote-success-title">Quote Request Ready</h3>
-              <p className="quote-success-text">
-                {apiSuccessMsg ??
-                  `Thank you, ${formik.values.name}. Your quote request has been prepared for our Noida reservations desk.`}
-              </p>
-              <div className="quote-success-actions">
-                <a
-                  href={submittedUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="quote-wa-link"
-                >
-                  <Image
-                    src="/img/whatsapp.png"
-                    alt=""
-                    width={16}
-                    height={16}
-                    aria-hidden="true"
-                  />
-                  Send via WhatsApp
-                </a>
-                <button
-                  type="button"
-                  className="quote-reset-btn"
-                  onClick={() => {
-                    setSubmittedUrl(null);
-                    setApiSuccessMsg(null);
-                    formik.resetForm();
-                  }}
-                >
-                  New Request
-                </button>
-              </div>
-            </div>
-          ) : (
-            <form className="quote-form" onSubmit={formik.handleSubmit} noValidate>
+          <form className="quote-form" onSubmit={formik.handleSubmit} noValidate>
               <div className="quote-row">
                 <label className="quote-field">
                   <span className="quote-label">Your Name*</span>
@@ -397,7 +333,6 @@ export function QuoteModal({ open, onClose }: QuoteModalProps) {
                 Your information is 100% safe with us.
               </p>
             </form>
-          )}
         </div>
       </div>
     </div>

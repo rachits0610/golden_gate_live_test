@@ -126,6 +126,11 @@ export function BlogList() {
 
   const filteredPosts = blogPosts;
 
+  const paginatedPosts = filteredPosts.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
@@ -228,6 +233,13 @@ export function BlogList() {
               from our hospitality team in Sector 31.
             </p>
           </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredPosts.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+          />
         </div>
       </section>
 
@@ -272,7 +284,7 @@ export function BlogList() {
           </div>
 
           <div ref={gridRef} className={styles.grid}>
-            {filteredPosts.map((post) => (
+            {paginatedPosts.map((post) => (
               <Link
                 key={post.id}
                 href={`/blog/${post.slug}`}
@@ -318,6 +330,13 @@ export function BlogList() {
               </Link>
             ))}
           </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredPosts.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+          />
         </div>
       </section>
     </div>

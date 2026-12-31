@@ -18,84 +18,34 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { resolveAssetUrl } from "@/config/env";
+import { Pagination } from "@/components/Pagination";
+import {
+  apiCall,
+  endpoint,
+  type MediaCategory,
+  type MediaCategoryListResponse,
+  type MediaDetailPayload,
+  type MediaDetailResponse,
+  type MediaItem,
+  type MediaListPayload,
+  type MediaListResponse,
+} from "@/services/api";
 import "./Gallery.css";
 
-type GalleryCategory = "All" | "Rooms" | "Lobby & Dining" | "Exterior & Events";
-
-interface GalleryItem {
-  id: string;
-  title: string;
-  category: Exclude<GalleryCategory, "All">;
-  src: string;
-}
-
-const GALLERY_ITEMS: GalleryItem[] = [
-  {
-    id: "deluxe-room",
-    title: "Deluxe Room",
-    category: "Rooms",
-    src: "/img/Deluxe room/deluxe-room-1.jpeg",
-  },
-  {
-    id: "deluxe-room-2",
-    title: "Deluxe Room Interior",
-    category: "Rooms",
-    src: "/img/Deluxe room/deluxe-room-2.jpeg",
-  },
-  {
-    id: "super-deluxe-room",
-    title: "Super Deluxe Room",
-    category: "Rooms",
-    src: "/img/Super deluxe room/super-deluxe-room-4.jpeg",
-  },
-  {
-    id: "super-deluxe-room-2",
-    title: "Super Deluxe Sitting Area",
-    category: "Rooms",
-    src: "/img/Super deluxe room/super-deluxe-room-3.jpeg",
-  },
-  {
-    id: "banquet-hall-1",
-    title: "Banquet & Event Hall",
-    category: "Exterior & Events",
-    src: "/img/Banquet hall pictures/banquet-1.jpeg",
-  },
-  {
-    id: "banquet-hall-2",
-    title: "Banquet Seating Setup",
-    category: "Exterior & Events",
-    src: "/img/Banquet hall pictures/banquet-2.jpeg",
-  },
-  {
-    id: "hotel-lobby",
-    title: "Main Lobby & Reception",
-    category: "Lobby & Dining",
-    src: "/img/hotellobby.jpg",
-  },
-  {
-    id: "hotel-entrance",
-    title: "Hotel Entrance & Porch",
-    category: "Exterior & Events",
-    src: "/img/hero-hotel-entrance.png",
-  },
-  {
-    id: "hotel-exterior",
-    title: "The Golden Gate Exterior",
-    category: "Exterior & Events",
-    src: "/img/hotel-exterior.png",
-  },
-];
-
-const CATEGORIES: GalleryCategory[] = [
-  "All",
-  "Rooms",
-  "Lobby & Dining",
-  "Exterior & Events",
-];
+const ALL_CATEGORY: MediaCategory = { catId: 0, catName: "All" };
+const FALLBACK_IMAGE = "/img/hotel-exterior.png";
+const PAGE_SIZE = 6;
 
 export function Gallery() {
-  const [activeCategory, setActiveCategory] = useState<GalleryCategory>("All");
+  const [categories, setCategories] = useState<MediaCategory[]>([ALL_CATEGORY]);
+  const [activeCatId, setActiveCatId] = useState<number>(0);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [items, setItems] = useState<MediaItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [detailItem, setDetailItem] = useState<MediaItem | null>(null);
   const [playVideo, setPlayVideo] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -103,10 +53,58 @@ export function Gallery() {
   const videoWrapRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const filteredItems =
-    activeCategory === "All"
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === activeCategory);
+  useEffect(() => {
+    let active = true;
+
+    async function loadCategories() {
+      const res = await apiCall<MediaCategoryListResponse>(
+        "GET",
+        endpoint.mediaCategoryList
+      );
+      if (!active) return;
+
+      if (res.success && Array.isArray(res.data?.data)) {
+        setCategories([ALL_CATEGORY, ...res.data.data]);
+      }
+    }
+
+    loadCategories();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadMediaList() {
+      setLoading(true);
+      const res = await apiCall<MediaListResponse, MediaListPayload>(
+        "POST",
+        endpoint.mediaList,
+        {
+          pageIndex: currentPage,
+          pageSize: PAGE_SIZE,
+          catId: activeCatId,
+        }
+      );
+      if (!active) return;
+
+      if (res.success && Array.isArray(res.data?.data?.list)) {
+        setItems(res.data.data.list);
+        setTotalItems(res.data.data.totalData ?? res.data.data.list.length);
+      } else {
+        setItems([]);
+        setTotalItems(0);
+      }
+      setLoading(false);
+    }
+
+    loadMediaList();
+    return () => {
+      active = false;
+    };
+  }, [activeCatId, currentPage]);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -142,6 +140,8 @@ export function Gallery() {
   }, []);
 
   useEffect(() => {
+    if (loading || items.length === 0) return;
+
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
@@ -182,7 +182,35 @@ export function Gallery() {
     }, gridRef);
 
     return () => ctx.revert();
-  }, [activeCategory]);
+  }, [loading, items]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+
+    const selected = items[lightboxIndex];
+    if (!selected) return;
+
+    let active = true;
+    async function loadMediaDetail(mediaId: number) {
+      const res = await apiCall<MediaDetailResponse, MediaDetailPayload>(
+        "POST",
+        endpoint.mediaDetail,
+        { mediaId },
+        { showErrorToast: false }
+      );
+      if (!active) return;
+
+      if (res.success && Array.isArray(res.data?.data) && res.data.data[0]) {
+        setDetailItem(res.data.data[0]);
+      }
+    }
+
+    loadMediaDetail(selected.mediaId);
+
+    return () => {
+      active = false;
+    };
+  }, [lightboxIndex, items]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -191,14 +219,12 @@ export function Gallery() {
       if (event.key === "Escape") setLightboxIndex(null);
       if (event.key === "ArrowRight") {
         setLightboxIndex((prev) =>
-          prev === null ? null : (prev + 1) % filteredItems.length
+          prev === null ? null : (prev + 1) % items.length
         );
       }
       if (event.key === "ArrowLeft") {
         setLightboxIndex((prev) =>
-          prev === null
-            ? null
-            : (prev - 1 + filteredItems.length) % filteredItems.length
+          prev === null ? null : (prev - 1 + items.length) % items.length
         );
       }
     };
@@ -207,7 +233,7 @@ export function Gallery() {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [lightboxIndex, filteredItems.length]);
+  }, [lightboxIndex, items.length]);
 
   useEffect(() => {
     if (!playVideo) return;
@@ -277,8 +303,41 @@ export function Gallery() {
     );
   };
 
-  const currentItem =
-    lightboxIndex !== null ? filteredItems[lightboxIndex] : null;
+  const handleItemClick = (item: MediaItem, idx: number) => {
+    const resolvedPdfUrl = resolveAssetUrl(item.pdfUrl);
+
+    if (resolvedPdfUrl) {
+      const pdfWindow = window.open("", "_blank");
+      if (pdfWindow) {
+        pdfWindow.opener = null;
+        const safeTitle = item.title
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+        const safeUrl = resolvedPdfUrl
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;");
+        pdfWindow.document.open();
+        pdfWindow.document.write(
+          `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1c150e}iframe{width:100%;height:100%;border:0;display:block}</style></head><body><iframe src="${safeUrl}" title="${safeTitle}"></iframe></body></html>`
+        );
+        pdfWindow.document.close();
+      } else {
+        window.open(resolvedPdfUrl, "_blank", "noopener,noreferrer");
+      }
+      return;
+    }
+
+    setLightboxIndex(idx);
+  };
+
+  const selectedItem = lightboxIndex !== null ? items[lightboxIndex] : null;
+  const currentItem = selectedItem
+    ? detailItem?.mediaId === selectedItem.mediaId
+      ? detailItem
+      : selectedItem
+    : null;
 
   return (
     <div ref={pageRef} className="gallery-page">
@@ -331,56 +390,81 @@ export function Gallery() {
             role="tablist"
             aria-label="Gallery categories"
           >
-            {CATEGORIES.map((category) => {
-              const isActive = activeCategory === category;
+            {categories.map((category) => {
+              const isActive = activeCatId === category.catId;
               return (
                 <button
-                  key={category}
+                  key={category.catId}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => {
-                    setActiveCategory(category);
+                    setActiveCatId(category.catId);
+                    setCurrentPage(1);
                     setLightboxIndex(null);
                   }}
                   className={`gallery-filter-btn ${
                     isActive ? "gallery-filter-btn-active" : ""
                   }`}
                 >
-                  {category}
+                  {category.catName}
                 </button>
               );
             })}
           </div>
 
           <div ref={gridRef} className="gallery-grid">
-            {filteredItems.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setLightboxIndex(idx)}
-                className="gallery-item"
-                aria-label={`View ${item.title}`}
-                data-shutter-wrap
-              >
-                <Image
-                  src={item.src}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                  className="gallery-item-img"
-                  data-shutter-img
-                />
-                <div className="gallery-item-overlay">
-                  <span className="gallery-item-cat">{item.category}</span>
-                  <h3 className="gallery-item-title">{item.title}</h3>
-                </div>
-                <span className="gallery-item-hover-arrow" aria-hidden="true">
-                  <ArrowUpRight size={22} strokeWidth={2} />
-                </span>
-              </button>
-            ))}
+            {loading ? (
+              <p className="gallery-section-subtitle">Loading gallery...</p>
+            ) : items.length === 0 ? (
+              <p className="gallery-section-subtitle">
+                No media found in this category.
+              </p>
+            ) : (
+              items.map((item, idx) => {
+                const imgSrc =
+                  resolveAssetUrl(item.imageUrl) ?? FALLBACK_IMAGE;
+                return (
+                  <button
+                    key={item.mediaId}
+                    type="button"
+                    onClick={() => handleItemClick(item, idx)}
+                    className="gallery-item"
+                    aria-label={`View ${item.title}`}
+                    data-shutter-wrap
+                  >
+                    <Image
+                      src={imgSrc}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                      className="gallery-item-img"
+                      data-shutter-img
+                    />
+                    <div className="gallery-item-overlay">
+                      <span className="gallery-item-cat">{item.catName}</span>
+                      <h3 className="gallery-item-title">{item.title}</h3>
+                    </div>
+                    <span className="gallery-item-hover-arrow" aria-hidden="true">
+                      <ArrowUpRight size={22} strokeWidth={2} />
+                    </span>
+                  </button>
+                );
+              })
+            )}
           </div>
+
+          {!loading && (
+            <Pagination
+              currentPage={currentPage}
+              totalItems={totalItems}
+              pageSize={PAGE_SIZE}
+              onPageChange={(page) => {
+                setCurrentPage(page);
+                setLightboxIndex(null);
+              }}
+            />
+          )}
         </div>
       </section>
 
@@ -516,7 +600,7 @@ export function Gallery() {
               <div className="gallery-lightbox-titlewrap">
                 <p className="gallery-lightbox-caption">{currentItem.title}</p>
                 <span className="gallery-lightbox-counter">
-                  {lightboxIndex + 1} / {filteredItems.length}
+                  {lightboxIndex + 1} / {items.length}
                 </span>
               </div>
               <button
@@ -543,7 +627,7 @@ export function Gallery() {
                   setLightboxIndex((prev) =>
                     prev === null
                       ? null
-                      : (prev - 1 + filteredItems.length) % filteredItems.length
+                      : (prev - 1 + items.length) % items.length
                   )
                 }
               >
@@ -552,7 +636,7 @@ export function Gallery() {
 
               <div className="gallery-lightbox-media">
                 <Image
-                  src={currentItem.src}
+                  src={resolveAssetUrl(currentItem.imageUrl) ?? FALLBACK_IMAGE}
                   alt={currentItem.title}
                   fill
                   sizes="100vw"
@@ -566,7 +650,7 @@ export function Gallery() {
                 aria-label="Next image"
                 onClick={() =>
                   setLightboxIndex((prev) =>
-                    prev === null ? null : (prev + 1) % filteredItems.length
+                    prev === null ? null : (prev + 1) % items.length
                   )
                 }
               >
@@ -575,9 +659,9 @@ export function Gallery() {
             </div>
 
             <div className="gallery-lightbox-thumbs">
-              {filteredItems.map((thumb, idx) => (
+              {items.map((thumb, idx) => (
                 <button
-                  key={thumb.id}
+                  key={thumb.mediaId}
                   type="button"
                   aria-label={`Select ${thumb.title}`}
                   onClick={() => setLightboxIndex(idx)}
@@ -586,7 +670,7 @@ export function Gallery() {
                   }`}
                 >
                   <Image
-                    src={thumb.src}
+                    src={resolveAssetUrl(thumb.imageUrl) ?? FALLBACK_IMAGE}
                     alt={thumb.title}
                     fill
                     sizes="56px"
