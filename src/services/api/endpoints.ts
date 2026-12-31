@@ -8,6 +8,9 @@ export const endpoint = {
   blogList: "/api/BlogApi/GetBlogList",
   blogDetailBySlug: "/api/BlogApi/GetBlogDetailBySlug",
   contactUs: "/api/ContactApi/ContactUs",
+  mediaCategoryList: "/api/GalleryApi/MediaCategoryList",
+  mediaList: "/api/GalleryApi/MediaList",
+  mediaDetail: "/api/GalleryApi/MediaDetail",
 } as const;
 
 export interface QuotePayload {

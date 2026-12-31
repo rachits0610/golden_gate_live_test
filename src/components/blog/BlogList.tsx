@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
+import { Pagination } from "@/components/Pagination";
 import {
   apiCall,
   endpoint,
@@ -20,6 +21,7 @@ import styles from "./BlogList.module.css";
 const FALLBACK_CATEGORIES = [
   { id: 0, name: "All" },
 ] as const;
+const PAGE_SIZE = 6;
 
 type CategoryFilter = { id: number; name: string };
 type BlogCard = Pick<BlogPost, "slug" | "title" | "date" | "image" | "excerpt"> & {
@@ -69,6 +71,8 @@ export function BlogList() {
   ]);
   const [activeCategoryId, setActiveCategoryId] = useState(0);
   const [blogPosts, setBlogPosts] = useState<BlogCard[]>(FALLBACK_BLOG_POSTS);
+  const [totalItems, setTotalItems] = useState(FALLBACK_BLOG_POSTS.length);
+  const [currentPage, setCurrentPage] = useState(1);
   const pageRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -102,34 +106,35 @@ export function BlogList() {
 
     const loadBlogList = async () => {
       const payload: BlogListPayload = {
-        pageIndex: 0,
-        pageSize: 0,
-        catId: 0,
+        pageIndex: currentPage,
+        pageSize: PAGE_SIZE,
+        catId: activeCategoryId,
       };
 
       const response = await apiCall<BlogListResponse, BlogListPayload>(
         "POST",
         endpoint.blogList,
-        { ...payload, catId: activeCategoryId },
+        payload,
         { showErrorToast: false }
       );
 
       if (!isMounted || !response.success) return;
-      setBlogPosts(response.data ? mapBlogList(response.data) : []);
+      if (response.data) {
+        setBlogPosts(mapBlogList(response.data));
+        setTotalItems(response.data.data.totalData);
+      } else {
+        setBlogPosts([]);
+        setTotalItems(0);
+      }
     };
 
     void loadBlogList();
     return () => {
       isMounted = false;
     };
-  }, [activeCategoryId]);
+  }, [activeCategoryId, currentPage]);
 
   const filteredPosts = blogPosts;
-
-  const paginatedPosts = filteredPosts.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -236,7 +241,7 @@ export function BlogList() {
 
           <Pagination
             currentPage={currentPage}
-            totalItems={filteredPosts.length}
+            totalItems={totalItems}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
           />
@@ -272,7 +277,10 @@ export function BlogList() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveCategoryId(category.id)}
+                  onClick={() => {
+                    setCurrentPage(1);
+                    setActiveCategoryId(category.id);
+                  }}
                   className={`${styles.filterBtn} ${
                     isActive ? styles.filterBtnActive : ""
                   }`}
@@ -284,7 +292,7 @@ export function BlogList() {
           </div>
 
           <div ref={gridRef} className={styles.grid}>
-            {paginatedPosts.map((post) => (
+            {filteredPosts.map((post) => (
               <Link
                 key={post.id}
                 href={`/blog/${post.slug}`}
@@ -333,7 +341,7 @@ export function BlogList() {
 
           <Pagination
             currentPage={currentPage}
-            totalItems={filteredPosts.length}
+            totalItems={totalItems}
             pageSize={PAGE_SIZE}
             onPageChange={setCurrentPage}
           />
