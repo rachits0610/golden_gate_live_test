@@ -14,7 +14,7 @@ const FAQS = [
   ["Which facilities come along with the room rate?", "Wi-Fi connection, air conditioning, daily cleaning service and comfortable bed are some of the facilities which come along with the room rent."],
   ["Is your hotel suitable for business travelers?", "Yes, we have quiet rooms and working internet connection which suits the needs of business travelers; moreover, we have room for holding small meetings."],
   ["Can I hire the banquet hall for my birthday party other than weddings?", "Of course, we will be able to provide you with the banquet hall for smaller events such as birthdays, kitty parties, office parties, and weddings."],
-  ["Is the Golden Gate Hotel safe for female solo travelers?", "Yes, our employees monitor the safety of our guests 24/7; the hotel is safe and tranquil place for all our guests including the solo travelers."],
+  ["Is the Golden Gate Hotel safe for female solo travelers?", "Yes, our employees monitor the safety of our guests 24/7, the hotel is safe and tranquil place for all our guests including the solo travelers."],
 ] as const;
 
 export function FaqSection() {
