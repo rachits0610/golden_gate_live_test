@@ -297,27 +297,32 @@ export function Gallery() {
     );
   };
 
-  const handleItemClick = async (item: MediaItem, idx: number) => {
-    const res = await apiCall<MediaDetailResponse, MediaDetailPayload>(
-      "POST",
-      endpoint.mediaDetail,
-      { mediaId: item.mediaId },
-      { showErrorToast: false }
-    );
-
-    const detail =
-      res.success && Array.isArray(res.data?.data) ? res.data.data[0] : undefined;
-    const pdfPath = detail?.pdfUrl ?? item.pdfUrl;
-    const resolvedPdfUrl = resolveAssetUrl(pdfPath);
+  const handleItemClick = (item: MediaItem, idx: number) => {
+    const resolvedPdfUrl = resolveAssetUrl(item.pdfUrl);
 
     if (resolvedPdfUrl) {
-      window.open(resolvedPdfUrl, "_blank", "noopener,noreferrer");
+      const pdfWindow = window.open("", "_blank");
+      if (pdfWindow) {
+        pdfWindow.opener = null;
+        const safeTitle = item.title
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+        const safeUrl = resolvedPdfUrl
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;");
+        pdfWindow.document.open();
+        pdfWindow.document.write(
+          `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1c150e}iframe{width:100%;height:100%;border:0;display:block}</style></head><body><iframe src="${safeUrl}" title="${safeTitle}"></iframe></body></html>`
+        );
+        pdfWindow.document.close();
+      } else {
+        window.open(resolvedPdfUrl, "_blank", "noopener,noreferrer");
+      }
       return;
     }
 
-    if (detail) {
-      setDetailItem(detail);
-    }
     setLightboxIndex(idx);
   };
 
