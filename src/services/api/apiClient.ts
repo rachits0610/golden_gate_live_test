@@ -62,13 +62,21 @@ export async function apiCall<TResponse = unknown, TParams = unknown>(
     });
 
     if (showSuccessToast && typeof window !== "undefined") {
+      const resData = response.data as {
+        message?: unknown;
+        meta?: { status_message?: unknown };
+      } | null;
       const apiMsg =
-        typeof response.data === "object" &&
-        response.data !== null &&
-        "message" in response.data &&
-        typeof (response.data as { message?: unknown }).message === "string"
-          ? (response.data as { message: string }).message
-          : undefined;
+        typeof response.data === "string" && response.data.trim()
+          ? response.data
+          : typeof resData === "object" && resData !== null
+            ? typeof resData.message === "string" && resData.message.trim()
+              ? resData.message
+              : typeof resData.meta?.status_message === "string" &&
+                  resData.meta.status_message.trim()
+                ? resData.meta.status_message
+                : undefined
+            : undefined;
 
       toast.success(
         successMessage ?? apiMsg ?? "Request completed successfully."

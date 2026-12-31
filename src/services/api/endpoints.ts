@@ -3,11 +3,19 @@
  * Import `endpoint` when calling `apiCall`.
  */
 export const endpoint = {
-  // Example endpoints — replace with the project's endpoints:
-  // itemList: "ItemApi/ItemList",
-  // itemDetail: "ItemApi/ItemDetail",
-  // contactSubmit: "ContactApi/ContactUs",
+  quote: "/api/QuoteApi/Quote",
 } as const;
+
+export interface QuotePayload {
+  name: string;
+  emailAddress: string;
+  phoneNumber: string;
+  checkIn: string;
+  checkOut: string;
+  roomSpace: string;
+  guests: string;
+  specialRequests: string;
+}
 
 export interface ApiMeta {
   status_code: number;

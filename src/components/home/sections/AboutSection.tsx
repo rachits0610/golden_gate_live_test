@@ -27,10 +27,9 @@ export function AboutSection() {
           <p className={styles.paragraph}>
             From affordable hotel rooms to friendly staff available around the
             clock, every part of your stay is thoughtfully designed. We offer
-            the comfort of a full-service hotel with the warmth of a guest
-            house in Noida, at fair prices.
+            the comfort of a full-service hotel with the warmth of a guest house
+            in Noida, at fair prices.
           </p>
-
         </div>
 
         <figure className={styles.figure}>
@@ -47,7 +46,13 @@ export function AboutSection() {
             <div className={styles.stat}>
               <strong aria-label="3-star rated hotel">
                 {Array.from({ length: 3 }, (_, star) => (
-                  <Star key={star} size={16} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
+                  <Star
+                    key={star}
+                    size={16}
+                    fill="currentColor"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
                 ))}
               </strong>
               <span>Rated Hotel</span>

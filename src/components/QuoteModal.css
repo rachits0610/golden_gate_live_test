@@ -159,9 +159,14 @@
   transition: background-color 180ms ease, transform 180ms ease;
 }
 
-.quote-submit:hover {
+.quote-submit:hover:not(:disabled) {
   background-color: #2c2116;
   transform: translateY(-1px);
+}
+
+.quote-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .quote-safe-note {

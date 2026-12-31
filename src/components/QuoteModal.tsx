@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Lock, X } from "lucide-react";
+import { apiCall, endpoint, type QuotePayload } from "@/services/api";
 import { CustomSelect } from "./CustomSelect";
 import "./QuoteModal.css";
 
@@ -59,6 +60,7 @@ const quoteValidationSchema = Yup.object({
 
 export function QuoteModal({ open, onClose }: QuoteModalProps) {
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
+  const [apiSuccessMsg, setApiSuccessMsg] = useState<string | null>(null);
 
   const formik = useFormik({
     initialValues: {
@@ -72,7 +74,33 @@ export function QuoteModal({ open, onClose }: QuoteModalProps) {
       notes: "",
     },
     validationSchema: quoteValidationSchema,
-    onSubmit: (values) => {
+    onSubmit: async (values) => {
+      const payload: QuotePayload = {
+        name: values.name.trim(),
+        emailAddress: values.email.trim(),
+        phoneNumber: values.phone.trim(),
+        checkIn: new Date(values.checkIn).toISOString(),
+        checkOut: new Date(values.checkOut).toISOString(),
+        roomSpace: values.roomType,
+        guests: values.guests,
+        specialRequests: values.notes.trim(),
+      };
+
+      const res = await apiCall<{
+        message?: string;
+        meta?: { status_message?: string };
+      }>("POST", endpoint.quote, payload, {
+        showSuccessToast: true,
+      });
+
+      if (!res.success) return;
+
+      const responseMessage =
+        typeof res.data === "string"
+          ? res.data
+          : res.data?.message || res.data?.meta?.status_message || null;
+      setApiSuccessMsg(responseMessage);
+
       const msg = [
         "Hello The Golden Gate Hotel, I would like to request a quote:",
         `Name: ${values.name}`,
@@ -89,7 +117,6 @@ export function QuoteModal({ open, onClose }: QuoteModalProps) {
 
       const url = `https://wa.me/919818361761?text=${encodeURIComponent(msg)}`;
       setSubmittedUrl(url);
-      window.open(url, "_blank", "noopener,noreferrer");
     },
   });
 
@@ -141,8 +168,8 @@ export function QuoteModal({ open, onClose }: QuoteModalProps) {
             <div className="quote-success">
               <h3 className="quote-success-title">Quote Request Ready</h3>
               <p className="quote-success-text">
-                Thank you, {formik.values.name}. Your quote request has been
-                prepared for our Noida reservations desk.
+                {apiSuccessMsg ??
+                  `Thank you, ${formik.values.name}. Your quote request has been prepared for our Noida reservations desk.`}
               </p>
               <div className="quote-success-actions">
                 <a
@@ -165,6 +192,7 @@ export function QuoteModal({ open, onClose }: QuoteModalProps) {
                   className="quote-reset-btn"
                   onClick={() => {
                     setSubmittedUrl(null);
+                    setApiSuccessMsg(null);
                     formik.resetForm();
                   }}
                 >
@@ -356,8 +384,12 @@ export function QuoteModal({ open, onClose }: QuoteModalProps) {
                 </label>
               </div>
 
-              <button type="submit" className="quote-submit">
-                Book Now
+              <button
+                type="submit"
+                className="quote-submit"
+                disabled={formik.isSubmitting}
+              >
+                {formik.isSubmitting ? "Submitting..." : "Book Now"}
               </button>
 
               <p className="quote-safe-note">
