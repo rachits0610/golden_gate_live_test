@@ -6,27 +6,125 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
-import { BLOG_POSTS, type BlogCategory } from "@/data/blogs";
+import {
+  apiCall,
+  endpoint,
+  type BlogCategoryListResponse,
+  type BlogListResponse,
+  type BlogListPayload,
+} from "@/services/api";
+import { BLOG_POSTS, type BlogPost } from "@/data/blogs";
+import { resolveAssetUrl } from "@/config/env";
 import styles from "./BlogList.module.css";
 
-const CATEGORIES: ("All" | BlogCategory)[] = [
-  "All",
-  "Travel Guide",
-  "Events & Weddings",
-  "Business Stays",
-];
+const FALLBACK_CATEGORIES = [
+  { id: 0, name: "All" },
+] as const;
+
+type CategoryFilter = { id: number; name: string };
+type BlogCard = Pick<BlogPost, "slug" | "title" | "date" | "image" | "excerpt"> & {
+  id: number;
+  altText?: string;
+  category?: string;
+  readTime?: string;
+};
+
+const FALLBACK_BLOG_POSTS: BlogCard[] = BLOG_POSTS.map((post, index) => ({
+  id: index,
+  slug: post.slug,
+  title: post.title,
+  date: post.date,
+  image: post.image,
+  excerpt: post.excerpt,
+  altText: post.title,
+}));
+
+function getCategories(response: BlogCategoryListResponse): CategoryFilter[] {
+  const categories = Array.isArray(response)
+    ? response
+    : Array.isArray(response.data)
+      ? response.data
+      : response.data?.list ?? response.list ?? [];
+
+  return categories
+    .filter((category) => Boolean(category.catName?.trim()))
+    .map((category) => ({ id: category.catId, name: category.catName.trim() }));
+}
+
+function mapBlogList(response: BlogListResponse): BlogCard[] {
+  return response.data.list.map((blog) => ({
+    id: blog.blogid,
+    slug: blog.slug,
+    title: blog.title,
+    date: blog.date,
+    image: resolveAssetUrl(blog.imageUrl) ?? "/img/aboutus.jpg",
+    altText: blog.altText || blog.title,
+    excerpt: blog.description.replace(/&nbsp;/g, " ").trim(),
+  }));
+}
 
 export function BlogList() {
-  const [activeCategory, setActiveCategory] = useState<"All" | BlogCategory>(
-    "All"
-  );
+  const [categories, setCategories] = useState<CategoryFilter[]>([
+    ...FALLBACK_CATEGORIES,
+  ]);
+  const [activeCategoryId, setActiveCategoryId] = useState(0);
+  const [blogPosts, setBlogPosts] = useState<BlogCard[]>(FALLBACK_BLOG_POSTS);
   const pageRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const filteredPosts =
-    activeCategory === "All"
-      ? BLOG_POSTS
-      : BLOG_POSTS.filter((post) => post.category === activeCategory);
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCategories = async () => {
+      const response = await apiCall<BlogCategoryListResponse>(
+        "GET",
+        endpoint.blogCategoryList,
+        undefined,
+        { showErrorToast: false }
+      );
+
+      if (!isMounted || !response.success || !response.data) return;
+
+      const apiCategories = getCategories(response.data);
+      if (apiCategories.length > 0) {
+        setCategories([{ id: 0, name: "All" }, ...apiCategories]);
+      }
+    };
+
+    void loadCategories();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadBlogList = async () => {
+      const payload: BlogListPayload = {
+        pageIndex: 0,
+        pageSize: 0,
+        catId: 0,
+      };
+
+      const response = await apiCall<BlogListResponse, BlogListPayload>(
+        "POST",
+        endpoint.blogList,
+        { ...payload, catId: activeCategoryId },
+        { showErrorToast: false }
+      );
+
+      if (!isMounted || !response.success) return;
+      setBlogPosts(response.data ? mapBlogList(response.data) : []);
+    };
+
+    void loadBlogList();
+    return () => {
+      isMounted = false;
+    };
+  }, [activeCategoryId]);
+
+  const filteredPosts = blogPosts;
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -102,7 +200,7 @@ export function BlogList() {
     }, gridRef);
 
     return () => ctx.revert();
-  }, [activeCategory]);
+  }, [activeCategoryId]);
 
   return (
     <div ref={pageRef} className={styles.page}>
@@ -154,20 +252,20 @@ export function BlogList() {
             role="tablist"
             aria-label="Filter blog insights"
           >
-            {CATEGORIES.map((category) => {
-              const isActive = activeCategory === category;
+            {categories.map((category) => {
+              const isActive = activeCategoryId === category.id;
               return (
                 <button
-                  key={category}
+                  key={category.id}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
+                  onClick={() => setActiveCategoryId(category.id)}
                   className={`${styles.filterBtn} ${
                     isActive ? styles.filterBtnActive : ""
                   }`}
                 >
-                  {category}
+                  {category.name}
                 </button>
               );
             })}
@@ -176,28 +274,34 @@ export function BlogList() {
           <div ref={gridRef} className={styles.grid}>
             {filteredPosts.map((post) => (
               <Link
-                key={post.slug}
+                key={post.id}
                 href={`/blog/${post.slug}`}
                 className={styles.card}
               >
                 <div className={styles.imageWrap} data-shutter-wrap>
                   <Image
                     src={post.image}
-                    alt={post.title}
+                    alt={post.altText ?? post.title}
                     fill
                     sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
                     className={styles.image}
                     data-shutter-img
                   />
                   <div className={styles.imageOverlay} />
-                  <span className={styles.badge}>{post.category}</span>
+                  {post.category && (
+                    <span className={styles.badge}>{post.category}</span>
+                  )}
                 </div>
 
                 <div className={styles.cardBody}>
                   <div className={styles.metaRow}>
                     <span>{post.date}</span>
-                    <span>·</span>
-                    <span>{post.readTime}</span>
+                    {post.readTime && (
+                      <>
+                        <span>·</span>
+                        <span>{post.readTime}</span>
+                      </>
+                    )}
                   </div>
                   <h3 className={styles.cardTitle}>{post.title}</h3>
                   <p className={styles.cardExcerpt}>{post.excerpt}</p>

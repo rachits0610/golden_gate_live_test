@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -15,12 +15,111 @@ import {
   Phone,
   Sparkles,
 } from "lucide-react";
+import {
+  apiCall,
+  endpoint,
+  type BlogDetailPayload,
+  type BlogDetailResponse,
+  type BlogListPayload,
+  type BlogListResponse,
+} from "@/services/api";
+import { resolveAssetUrl } from "@/config/env";
 import { BLOG_POSTS, type BlogPost } from "@/data/blogs";
 import styles from "./BlogDetail.module.css";
 
 export function BlogDetail({ post }: { post: BlogPost }) {
+  const [currentPost, setCurrentPost] = useState(post);
   const pageRef = useRef<HTMLDivElement>(null);
-  const related = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>(
+    BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 3)
+  );
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDetail = async () => {
+      const payload: BlogDetailPayload = { blogSlug: post.slug };
+      const response = await apiCall<BlogDetailResponse, BlogDetailPayload>(
+        "POST",
+        endpoint.blogDetailBySlug,
+        payload,
+        { showErrorToast: false }
+      );
+
+      if (!isMounted || !response.success || !response.data) return;
+
+      const detail = response.data.data[0];
+      if (detail) {
+        const description = detail.description
+          .replace(/<[^>]*>/g, " ")
+          .replace(/&nbsp;/g, " ")
+          .trim();
+
+        setCurrentPost((previous) => ({
+          ...previous,
+          title: detail.title,
+          date: detail.date,
+          category: detail.catName || previous.category,
+          image: resolveAssetUrl(detail.image) ?? previous.image,
+          altText: detail.altText,
+          excerpt: description || previous.excerpt,
+          content: description ? [description] : previous.content,
+          takeaways: previous.takeaways,
+        }));
+      }
+    };
+
+    void loadDetail();
+    return () => {
+      isMounted = false;
+    };
+  }, [post.slug]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadRelatedPosts = async () => {
+      const payload: BlogListPayload = {
+        pageIndex: 0,
+        pageSize: 0,
+        catId: 0,
+      };
+      const response = await apiCall<BlogListResponse, BlogListPayload>(
+        "POST",
+        endpoint.blogList,
+        payload,
+        { showErrorToast: false }
+      );
+
+      if (!isMounted || !response.success || !response.data) return;
+
+      const posts = response.data.data.list
+        .filter((blog) => blog.slug !== post.slug)
+        .slice(0, 3)
+        .map<BlogPost>((blog) => ({
+          slug: blog.slug,
+          title: blog.title,
+          category: "",
+          date: blog.date,
+          readTime: "",
+          image: resolveAssetUrl(blog.imageUrl) ?? "/img/aboutus.jpg",
+          altText: blog.altText || blog.title,
+          excerpt: blog.description
+            .replace(/<[^>]*>/g, " ")
+            .replace(/&nbsp;/g, " ")
+            .trim(),
+          content: [],
+          takeaways: [],
+        }));
+
+      setRelatedPosts(posts);
+    };
+
+    void loadRelatedPosts();
+    return () => {
+      isMounted = false;
+    };
+  }, [post.slug]);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -88,7 +187,7 @@ export function BlogDetail({ post }: { post: BlogPost }) {
     }, pageRef);
 
     return () => ctx.revert();
-  }, [post.slug]);
+  }, [currentPost.slug]);
 
   return (
     <div ref={pageRef} className={styles.page}>
@@ -101,24 +200,24 @@ export function BlogDetail({ post }: { post: BlogPost }) {
 
           <div className={styles.topMeta}>
             <Calendar size={14} aria-hidden="true" />
-            <span>{post.date}</span>
+            <span>{currentPost.date}</span>
             <span aria-hidden="true">·</span>
             <Clock size={14} aria-hidden="true" />
-            <span>{post.readTime}</span>
+            <span>{currentPost.readTime}</span>
           </div>
         </div>
 
         <header className={styles.articleHeader}>
           <h1 className={styles.title} data-animate-hero>
-            {post.title}
+            {currentPost.title}
           </h1>
-          <p className={styles.excerpt}>{post.excerpt}</p>
+          <p className={styles.excerpt}>{currentPost.excerpt}</p>
         </header>
 
         <div className={styles.coverWrap} data-shutter-wrap>
           <Image
-            src={post.image}
-            alt={post.title}
+            src={currentPost.image}
+            alt={currentPost.altText || currentPost.title}
             fill
             priority
             sizes="100vw"
@@ -129,7 +228,7 @@ export function BlogDetail({ post }: { post: BlogPost }) {
 
         <div className={styles.contentGrid}>
           <div className={styles.articleBody}>
-            {post.content.map((para, idx) => (
+            {currentPost.content.map((para, idx) => (
               <p
                 key={para}
                 className={`${styles.paragraph} ${
@@ -143,7 +242,7 @@ export function BlogDetail({ post }: { post: BlogPost }) {
             <div className={styles.takeawaysBox}>
               <h2 className={styles.takeawaysTitle}>Key Takeaways</h2>
               <ul className={styles.takeawaysList}>
-                {post.takeaways.map((point) => (
+                {currentPost.takeaways.map((point) => (
                   <li key={point} className={styles.takeawaysItem}>
                     <span className={styles.takeawaysCheck} aria-hidden="true">
                       <Check size={12} strokeWidth={2.5} />
@@ -204,7 +303,7 @@ export function BlogDetail({ post }: { post: BlogPost }) {
           </div>
 
           <div className={styles.relatedGrid}>
-            {related.map((item) => (
+            {relatedPosts.map((item) => (
               <Link
                 key={item.slug}
                 href={`/blog/${item.slug}`}
@@ -213,7 +312,7 @@ export function BlogDetail({ post }: { post: BlogPost }) {
                 <div className={styles.imageWrap} data-shutter-wrap>
                   <Image
                     src={item.image}
-                    alt={item.title}
+                    alt={item.altText || item.title}
                     fill
                     sizes="(max-width: 767px) 100vw, 50vw"
                     className={styles.image}

@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { Clock, Lock, Phone } from "lucide-react";
+import { apiCall, endpoint, type ContactUsPayload } from "@/services/api";
 import "./ContactUs.css";
 
 const contactValidationSchema = Yup.object({
@@ -42,18 +43,33 @@ export function ContactUs() {
       message: "",
     },
     validationSchema: contactValidationSchema,
-    onSubmit: (values) => {
+    onSubmit: async (values) => {
+      const payload: ContactUsPayload = {
+        name: values.name.trim(),
+        phoneNumber: values.phone.trim(),
+        emailAddress: values.email.trim(),
+        message: values.message.trim(),
+      };
+
+      const response = await apiCall<unknown, ContactUsPayload>(
+        "POST",
+        endpoint.contactUs,
+        payload,
+        { showSuccessToast: true }
+      );
+
+      if (!response.success) return;
+
       const msg = [
         "Hello The Golden Gate Hotel, I have an inquiry:",
-        `Name: ${values.name}`,
-        `Mobile: ${values.phone}`,
-        `Email: ${values.email}`,
-        `Message: ${values.message}`,
+        `Name: ${payload.name}`,
+        `Mobile: ${payload.phoneNumber}`,
+        `Email: ${payload.emailAddress}`,
+        `Message: ${payload.message}`,
       ].join("\n");
 
       const url = `https://wa.me/919818361761?text=${encodeURIComponent(msg)}`;
       setSubmittedUrl(url);
-      window.open(url, "_blank", "noopener,noreferrer");
     },
   });
 

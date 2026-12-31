@@ -3,10 +3,11 @@ export type BlogCategory = "Travel Guide" | "Events & Weddings" | "Business Stay
 export interface BlogPost {
   slug: string;
   title: string;
-  category: BlogCategory;
+  category: string;
   date: string;
   readTime: string;
   image: string;
+  altText?: string | null;
   excerpt: string;
   content: string[];
   takeaways: string[];

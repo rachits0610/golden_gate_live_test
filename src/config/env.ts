@@ -24,11 +24,11 @@ export const ENV = {
  */
 export function resolveAssetUrl(assetPath?: string | null): string | null {
   if (!assetPath) return null;
-  if (/^https?:\/\//i.test(assetPath)) return assetPath;
   try {
+    if (/^https?:\/\//i.test(assetPath)) return encodeURI(assetPath);
     const origin = new URL(ENV.API_BASE_URL).origin;
-    return `${origin}/${assetPath.replace(/^\/+/, "")}`;
+    return encodeURI(`${origin}/${assetPath.replace(/^\/+/, "")}`);
   } catch {
-    return assetPath;
+    return encodeURI(assetPath);
   }
 }

@@ -3,6 +3,15 @@ export type { HttpMethod, ApiCallOptions, ApiResponse } from "./apiClient";
 export { endpoint } from "./endpoints";
 export type {
   ApiMeta,
+  BlogCategoryItem,
+  BlogCategoryListResponse,
+  BlogDetailItem,
+  BlogDetailPayload,
+  BlogDetailResponse,
+  BlogListItem,
+  BlogListPayload,
+  BlogListResponse,
+  ContactUsPayload,
   PaginatedPayload,
   PaginatedResponse,
   QuotePayload,
